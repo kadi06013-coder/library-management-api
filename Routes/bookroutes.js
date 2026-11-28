@@ -9,10 +9,10 @@ const {
     deleteBook
 } = require('../Controllers/bookController');
 
-router.post('/', protect, createBook);
+router.post('/', protect, protect.adminOnly, createBook);
 router.get('/', protect, getBooks);
 router.get('/:id', protect, getBookById);
-router.put('/:id', protect, updateBook);
-router.delete('/:id', protect, deleteBook);
+router.put('/:id', protect, protect.adminOnly, updateBook);
+router.delete('/:id', protect, protect.adminOnly, deleteBook);
 
 module.exports = router;
