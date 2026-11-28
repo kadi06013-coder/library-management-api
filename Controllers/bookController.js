@@ -61,27 +61,35 @@ const getBookById = async (req, res) => {
 
 const updateBook = async (req, res) => {
     try {
+        const allowedFields = [
+            'title', 'author', 'genre', 'isbn',
+            'publicationYear', 'availableCopies'
+        ];
+
+        const updates = {};
+        for (const field of allowedFields) {
+            if (req.body?.[field] !== undefined) {
+                updates[field] = req.body[field];
+            }
+        }
+
         const book = await Book.findByIdAndUpdate(
             req.params.id,
-            req.body,
-            {
-                new: true,
-                runValidators: true
-            }
+            updates,
+            { new: true, runValidators: true }
         );
 
         if (!book) {
-            return res.status(404).json({
-                message: 'Book not found'
-            });
+            return res.status(404).json({ message: 'Book not found' });
         }
 
         res.status(200).json(book);
 
     } catch (error) {
-        res.status(400).json({
-            message: error.message
-        });
+        if (error.code === 11000) {
+            return res.status(409).json({ message: 'ISBN already exists' });
+        }
+        res.status(400).json({ message: error.message });
     }
 };
 
